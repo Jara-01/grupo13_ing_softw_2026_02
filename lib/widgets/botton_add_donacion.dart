@@ -2,17 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:ing_software/services/database_helper.dart';
 
 class ButtonAddDonacion extends StatefulWidget {
-  const ButtonAddDonacion({super.key});
+  final bool disponible;
+  const ButtonAddDonacion({required this.disponible, super.key});
 
   @override
   State<ButtonAddDonacion> createState() => _ButtonAddDonacionState();
 }
 
 class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
+  late bool disponible;
   String donacionTipo = "O+";
   int? donacionVolumen;
   String? donacionCentro;
   DateTime? donacionFecha;
+
+  @override
+  void initState(){
+    super.initState();
+    disponible = widget.disponible;
+  }
 
   Future<void> _inputFecha() async {
     final DateTime? fechaUsuario = await showDatePicker(
@@ -197,7 +205,9 @@ class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () {
-        _inputDonacion();
+        disponible
+        ? _inputDonacion()
+        : null;
       },
       child: const Text('Agregar donación'),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ing_software/screens/gestion_peticiones_screen.dart';
 import 'package:ing_software/screens/inventario_screen.dart';
 import 'package:ing_software/widgets/botton_add_donacion.dart';
 
@@ -151,6 +152,7 @@ class MainMenuScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           spacing: 10.0,
           children: [
+            // El apartado de inventario y compatibilidad es visible y accesible para todo tipo de usuario
             ElevatedButton(
               onPressed: () {
                 Navigator.push(
@@ -160,7 +162,19 @@ class MainMenuScreen extends StatelessWidget {
               },
               child: const Text('Inventario y compatibilidad'),
             ),
-            const ButtonAddDonacion(),
+            // La gestión de peticiones es una propiedad única de los usuarios que sean gestores de inventario
+            ElevatedButton(
+              onPressed: () {
+                tipoUsuario == TipoUsuario.gestorInventario
+                ? Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const GestionPeticionesScreen()),
+                )
+                : null;
+              },
+              child: const Text('Gestión de peticiones'),
+            ),
+          ButtonAddDonacion(disponible: (tipoUsuario == TipoUsuario.centroDonacion) ? true : false),
           ],
         ),
       ),
