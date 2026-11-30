@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ing_software/models/lista_usuarios.dart';
 import 'package:ing_software/screens/gestion_peticiones_screen.dart';
 import 'package:ing_software/screens/inventario_screen.dart';
 import 'package:ing_software/widgets/botton_add_donacion.dart';
@@ -11,6 +12,7 @@ void main() {
 TipoUsuario? sesionUsuario;
 String? sesionContrasena;
 String? sesionNombre;
+final ListaUsuarios _listaUsuarios = ListaUsuarios();
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -29,6 +31,8 @@ class PopupInicial extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controladorNombre = TextEditingController();
+    final controladorContrasena = TextEditingController();
     return Scaffold (
       body: StatefulBuilder(builder: (context, setStateDialog) {
           return AlertDialog(
@@ -44,29 +48,30 @@ class PopupInicial extends StatelessWidget {
                     child: TextField(
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
-                        labelText: 'Id',
+                        hintText: 'Id',
                       ),
                       onChanged: (nombreUsuario) {
                         setStateDialog(() {
                           sesionNombre = nombreUsuario;
                         });
                       },
+                      controller: controladorNombre,
                     ),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(4.0),
                     child: TextField(
                       obscureText: true,
-                      decoration: const InputDecoration(
-                        border: OutlineInputBorder(),
-                        labelText: 'Contraseña',
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        hintText: 'Contraseña'
                       ),
                       onChanged: (contrasenaUsuario) {
                         setStateDialog(() {
                           sesionContrasena = contrasenaUsuario;   // TODO : Implementar contraseñas y nombres comprobables
-                          sesionUsuario = TipoUsuario.desdeId(0); // TODO : Implementar inicio como múltiples usuarios
                         });
                       },
+                      controller: controladorContrasena,
                     ),
                   ),
                 ],
@@ -75,9 +80,22 @@ class PopupInicial extends StatelessWidget {
             actions: [
               TextButton(
                 onPressed: () {
+                  if(!_listaUsuarios.usuarioExiste(sesionNombre??"")) {
+                    controladorNombre.clear();
+                    controladorContrasena.clear();
+                    return;
+                  }
+                  if(!_listaUsuarios.contrasenaCorrecta(sesionNombre??"", sesionContrasena??"")) {
+                    controladorContrasena.clear();
+                    return;
+                  }
+                  int tipoIngresado = _listaUsuarios.getTipoUsuario(sesionNombre??"", sesionContrasena??"");
+                  if(tipoIngresado == -1) return;
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => MainMenuScreen(tipoUsuario: sesionUsuario??TipoUsuario.desdeId(0),)),
+                    MaterialPageRoute(builder: (context) => MainMenuScreen(
+                      tipoUsuario: TipoUsuario.desdeId(tipoIngresado),
+                    )),
                   );
                 },
                 child: const Text("Aceptar")
