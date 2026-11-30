@@ -204,10 +204,23 @@ class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: disponible
+          ? null
+          : Color.fromARGB(255, 227, 220, 228),
+        textStyle: TextStyle(
+          color: disponible
+            ? null
+            : Color.fromARGB(255, 152, 146, 153),
+          fontWeight: disponible
+            ? .w500
+            : .normal,
+        )
+      ),
       onPressed: () {
         disponible
-        ? _inputDonacion()
-        : null;
+          ? _inputDonacion()
+          : null;
       },
       child: const Text('Agregar donación'),
     );

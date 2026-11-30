@@ -164,6 +164,19 @@ class MainMenuScreen extends StatelessWidget {
             ),
             // La gestión de peticiones es una propiedad única de los usuarios que sean gestores de inventario
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: tipoUsuario == TipoUsuario.gestorInventario
+                  ? null
+                  : Color.fromARGB(255, 227, 220, 228),
+                textStyle: TextStyle(
+                  color: tipoUsuario == TipoUsuario.gestorInventario
+                    ? null
+                    : Color.fromARGB(255, 152, 146, 153),
+                  fontWeight: tipoUsuario == TipoUsuario.gestorInventario
+                    ? .w500
+                    : .normal,
+                )
+              ),
               onPressed: () {
                 tipoUsuario == TipoUsuario.gestorInventario
                 ? Navigator.push(
