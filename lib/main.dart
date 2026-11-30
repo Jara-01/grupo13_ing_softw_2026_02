@@ -74,6 +74,7 @@ class PopupInicial extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.all(4.0),
                     child: TextField(
+                      obscureText: true,
                       decoration: const InputDecoration(
                         border: OutlineInputBorder(),
                         labelText: 'Contraseña',
