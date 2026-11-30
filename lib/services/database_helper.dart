@@ -4,6 +4,8 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:path/path.dart';
 import 'package:ing_software/models/peticion_model.dart';
 import 'package:ing_software/models/tipos_helper.dart';
+import 'package:ing_software/services/donantes_service.dart';
+import 'package:ing_software/utils/rut.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper instance = DatabaseHelper._init();
@@ -15,6 +17,11 @@ class DatabaseHelper {
     if (_database != null) return _database!;
     _database = await _initDB('banco_sangre.db');
     return _database!;
+  }
+
+  Future<DonantesService> obtenerDonantesService() async {
+    final db = await database;
+    return DonantesService(db);
   }
 
   Future<Database> _initDB(String filePath) async {
@@ -34,14 +41,15 @@ class DatabaseHelper {
     );
   }
 
-  /// Versión del esquema. Al agregar una tabla nueva: subir este número,
-  /// crearla en [_createDB] (bases nuevas) y en [_upgradeDB] (bases que ya
-  /// existen en el computador de cada integrante).
+  /// Versión del esquema. Al agregar una tabla o columna nueva: subir este número,
+  /// aplicarlo en [_createDB] (bases nuevas) y en [_upgradeDB] (bases ya
+  /// existentes en el computador de cada integrante).
   ///
   /// Historial:
   /// - 1: donaciones y peticiones.
   /// - 2: donante (US01, T01).
-  static const int versionEsquema = 2;
+  /// - 3: columna `rutDonante` en `donaciones` para vincular con `donante` (US07).
+  static const int versionEsquema = 3;
 
   /// Abre una base de datos solo para pruebas, con el esquema completo.
   /// Por defecto es en memoria; con [ruta] se puede usar un archivo
@@ -62,6 +70,11 @@ class DatabaseHelper {
   Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await crearTablaDonante(db);
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        'ALTER TABLE donaciones ADD COLUMN rutDonante TEXT REFERENCES donante(rut)',
+      );
     }
   }
 
@@ -95,7 +108,8 @@ class DatabaseHelper {
         fechaLlegada TEXT NOT NULL,
         fechaVencimiento TEXT NOT NULL,
         volumenMl INTEGER NOT NULL,
-        estado TEXT NOT NULL
+        estado TEXT NOT NULL,
+        rutDonante TEXT REFERENCES donante(rut)
       )
     ''');
 
@@ -110,6 +124,57 @@ class DatabaseHelper {
     ''');
 
     await crearTablaDonante(db);
+  }
+
+  /// Registra una donación dentro de una transacción, vinculada opcionalmente
+  /// a un [rutDonante] normalizado.
+  Future<void> insertarDonacion({
+    required String id,
+    required String tipoSangre,
+    required String centroOrigen,
+    required DateTime fechaLlegada,
+    required DateTime fechaVencimiento,
+    required int volumenMl,
+    String estado = 'Disponible',
+    String? rutDonante,
+  }) async {
+    final db = await instance.database;
+    final rutLimpio = (rutDonante != null && rutDonante.trim().isNotEmpty)
+        ? Rut.normalizar(rutDonante)
+        : null;
+
+    await db.transaction((txn) async {
+      await txn.insert(
+        'donaciones',
+        {
+          'id': id,
+          'tipoSangre': tipoSangre,
+          'centroOrigen': centroOrigen,
+          'fechaLlegada': fechaLlegada.toIso8601String(),
+          'fechaVencimiento': fechaVencimiento.toIso8601String(),
+          'volumenMl': volumenMl,
+          'estado': estado,
+          'rutDonante': rutLimpio,
+        },
+        conflictAlgorithm: ConflictAlgorithm.abort,
+      );
+    });
+  }
+
+  /// Obtiene la fecha de llegada más reciente de una donación asociada a [rut].
+  Future<DateTime?> obtenerUltimaDonacionPorRut(String rut) async {
+    final db = await instance.database;
+    final rutNormal = Rut.normalizar(rut);
+    final filas = await db.query(
+      'donaciones',
+      columns: ['fechaLlegada'],
+      where: 'rutDonante = ?',
+      whereArgs: [rutNormal],
+      orderBy: 'fechaLlegada DESC',
+      limit: 1,
+    );
+    if (filas.isEmpty) return null;
+    return DateTime.tryParse(filas.first['fechaLlegada'] as String);
   }
 
   Future<ListaRegistros> obtenerDonacionesDisponibles() async {
