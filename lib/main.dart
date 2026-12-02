@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ing_software/screens/donantes_screen.dart';
 import 'package:ing_software/models/lista_usuarios.dart';
 import 'package:ing_software/screens/gestion_peticiones_screen.dart';
 import 'package:ing_software/screens/inventario_screen.dart';
@@ -186,6 +187,16 @@ class MainMenuScreen extends StatelessWidget {
               },
               child: const Text('Gestión de peticiones'),
             ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const DonantesScreen()),
+                );
+              },
+              child: const Text('Donantes'),
+            ),
+            const ButtonAddDonacion(),
           ButtonAddDonacion(disponible: (tipoUsuario == TipoUsuario.centroDonacion) ? true : false),
           ],
         ),
