@@ -6,7 +6,8 @@ import 'package:ing_software/services/elegibilidad.dart';
 import 'package:ing_software/utils/rut.dart';
 
 class ButtonAddDonacion extends StatefulWidget {
-  const ButtonAddDonacion({super.key});
+  final bool disponible;
+  const ButtonAddDonacion({required this.disponible, super.key});
 
   @override
   State<ButtonAddDonacion> createState() => _ButtonAddDonacionState();
@@ -14,6 +15,7 @@ class ButtonAddDonacion extends StatefulWidget {
 
 class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
   final TextEditingController _rutCtrl = TextEditingController();
+  late bool disponible;
   String donacionTipo = "O+";
   int? donacionVolumen;
   String? donacionCentro;
@@ -23,6 +25,9 @@ class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
   void dispose() {
     _rutCtrl.dispose();
     super.dispose();
+  void initState(){
+    super.initState();
+    disponible = widget.disponible;
   }
 
   Future<void> _inputFecha() async {
@@ -383,8 +388,23 @@ class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
   @override
   Widget build(BuildContext context) {
     return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: disponible
+          ? null
+          : Color.fromARGB(255, 227, 220, 228),
+        textStyle: TextStyle(
+          color: disponible
+            ? null
+            : Color.fromARGB(255, 152, 146, 153),
+          fontWeight: disponible
+            ? .w500
+            : .normal,
+        )
+      ),
       onPressed: () {
-        _inputDonacion();
+        disponible
+          ? _inputDonacion()
+          : null;
       },
       child: const Text('Agregar donación'),
     );
