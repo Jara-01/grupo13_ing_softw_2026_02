@@ -196,7 +196,6 @@ class MainMenuScreen extends StatelessWidget {
               },
               child: const Text('Donantes'),
             ),
-            const ButtonAddDonacion(),
           ButtonAddDonacion(disponible: (tipoUsuario == TipoUsuario.centroDonacion) ? true : false),
           ],
         ),

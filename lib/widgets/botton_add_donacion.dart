@@ -25,6 +25,8 @@ class _ButtonAddDonacionState extends State<ButtonAddDonacion> {
   void dispose() {
     _rutCtrl.dispose();
     super.dispose();
+  }
+  @override
   void initState(){
     super.initState();
     disponible = widget.disponible;

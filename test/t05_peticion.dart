@@ -25,7 +25,7 @@ void main() {
         centroSolicitante: 'Hospital Las Higueras',
         tipoSangre: 'AB-',
         cantidad: 3,
-        estado: 'cerrada',
+        estado: EstadoPeticion.cerrada,
       );
 
       final reconstruida = Peticion.fromJson(original.toJson());
