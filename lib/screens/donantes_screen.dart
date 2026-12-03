@@ -4,6 +4,7 @@ import 'package:ing_software/services/database_helper.dart';
 import 'package:ing_software/services/elegibilidad.dart';
 import 'package:ing_software/utils/rut.dart';
 import 'package:ing_software/widgets/popup_agregar_donante.dart';
+import 'package:ing_software/widgets/popup_evaluar_donante.dart';
 
 class _DonanteConEstado {
   final Donante donante;
@@ -16,7 +17,8 @@ class _DonanteConEstado {
 }
 
 class DonantesScreen extends StatefulWidget {
-  /// Solo el personal del centro de donaciones puede registrar donantes.
+  /// Solo el personal del centro de donaciones puede registrar y evaluar
+  /// donantes.
   final bool puedeAgregar;
 
   const DonantesScreen({required this.puedeAgregar, super.key});
@@ -77,6 +79,16 @@ class _DonantesScreenState extends State<DonantesScreen> {
     _refrescar();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Donante registrado correctamente.')),
+    );
+  }
+
+  Future<void> _evaluarDonante(Donante donante) async {
+    final guardado = await mostrarPopupEvaluarDonante(context, donante);
+    if (guardado != true || !mounted) return;
+
+    _refrescar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Evaluación guardada correctamente.')),
     );
   }
 
@@ -197,15 +209,26 @@ class _DonantesScreenState extends State<DonantesScreen> {
                             ),
                           ],
                         ),
-                        trailing: Chip(
-                          label: Text(
-                            esApto ? 'Apto' : 'No apto',
-                            style: TextStyle(
-                              color: colorEstado,
-                              fontWeight: FontWeight.bold,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Chip(
+                              label: Text(
+                                esApto ? 'Apto' : 'No apto',
+                                style: TextStyle(
+                                  color: colorEstado,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              backgroundColor: fondoChip,
                             ),
-                          ),
-                          backgroundColor: fondoChip,
+                            if (widget.puedeAgregar)
+                              IconButton(
+                                tooltip: 'Evaluar donante',
+                                icon: const Icon(Icons.edit),
+                                onPressed: () => _evaluarDonante(donante),
+                              ),
+                          ],
                         ),
                       ),
                     );
