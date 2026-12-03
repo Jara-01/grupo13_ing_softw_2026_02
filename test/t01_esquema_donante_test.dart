@@ -95,9 +95,22 @@ void main() {
         options: OpenDatabaseOptions(
           version: 1,
           singleInstance: false,
-          onCreate: (db, _) => db.execute(
-            'CREATE TABLE peticiones (id TEXT PRIMARY KEY, estado TEXT)',
-          ),
+          onCreate: (db, _) async {
+            await db.execute('''
+              CREATE TABLE donaciones (
+                id TEXT PRIMARY KEY,
+                tipoSangre TEXT NOT NULL,
+                centroOrigen TEXT NOT NULL,
+                fechaLlegada TEXT NOT NULL,
+                fechaVencimiento TEXT NOT NULL,
+                volumenMl INTEGER NOT NULL,
+                estado TEXT NOT NULL
+              )
+            ''');
+            await db.execute(
+              'CREATE TABLE peticiones (id TEXT PRIMARY KEY, estado TEXT)',
+            );
+          },
         ),
       );
       await v1.insert('peticiones', {'id': 'PET-001', 'estado': 'pendiente'});
@@ -110,6 +123,25 @@ void main() {
       // La migración no borra los datos que ya existían.
       expect(await v2.query('peticiones'), hasLength(1));
       await v2.close();
+    } finally {
+      await dir.delete(recursive: true);
+    }
+  });
+
+  test('migra una base en versión 2 que ya tiene rutDonante', () async {
+    final dir = await Directory.systemTemp.createTemp('bd_migracion_');
+    final ruta = '${dir.path}${Platform.pathSeparator}banco_sangre.db';
+    try {
+      // Esquema completo, pero marcado como versión 2.
+      final v2 = await DatabaseHelper.abrirParaPruebas(ruta);
+      await v2.setVersion(2);
+      await v2.close();
+
+      final migrada = await DatabaseHelper.abrirParaPruebas(ruta);
+      expect(await migrada.getVersion(), DatabaseHelper.versionEsquema);
+      final columnas = await migrada.rawQuery('PRAGMA table_info(donaciones)');
+      expect(columnas.where((c) => c['name'] == 'rutDonante'), hasLength(1));
+      await migrada.close();
     } finally {
       await dir.delete(recursive: true);
     }

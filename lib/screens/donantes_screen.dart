@@ -3,6 +3,7 @@ import 'package:ing_software/models/donante.dart';
 import 'package:ing_software/services/database_helper.dart';
 import 'package:ing_software/services/elegibilidad.dart';
 import 'package:ing_software/utils/rut.dart';
+import 'package:ing_software/widgets/popup_agregar_donante.dart';
 
 class _DonanteConEstado {
   final Donante donante;
@@ -15,7 +16,10 @@ class _DonanteConEstado {
 }
 
 class DonantesScreen extends StatefulWidget {
-  const DonantesScreen({super.key});
+  /// Solo el personal del centro de donaciones puede registrar donantes.
+  final bool puedeAgregar;
+
+  const DonantesScreen({required this.puedeAgregar, super.key});
 
   @override
   State<DonantesScreen> createState() => _DonantesScreenState();
@@ -66,6 +70,16 @@ class _DonantesScreenState extends State<DonantesScreen> {
     });
   }
 
+  Future<void> _agregarDonante() async {
+    final registrado = await mostrarPopupAgregarDonante(context);
+    if (registrado != true || !mounted) return;
+
+    _refrescar();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Donante registrado correctamente.')),
+    );
+  }
+
   List<_DonanteConEstado> _filtrarPorRut(List<_DonanteConEstado> items) {
     final consultaLimpia = Rut.limpiar(_filtroRut);
     if (consultaLimpia.isEmpty) return items;
@@ -113,6 +127,17 @@ class _DonantesScreenState extends State<DonantesScreen> {
               onChanged: (valor) {
                 setState(() => _filtroRut = valor);
               },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ElevatedButton.icon(
+                onPressed: widget.puedeAgregar ? _agregarDonante : null,
+                icon: const Icon(Icons.person_add),
+                label: const Text('Agregar donante'),
+              ),
             ),
           ),
           Expanded(

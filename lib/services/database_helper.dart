@@ -72,9 +72,13 @@ class DatabaseHelper {
       await crearTablaDonante(db);
     }
     if (oldVersion < 3) {
-      await db.execute(
-        'ALTER TABLE donaciones ADD COLUMN rutDonante TEXT REFERENCES donante(rut)',
-      );
+      // Algunas bases en versión 2 ya tienen la columna; repetir el ALTER falla.
+      final columnas = await db.rawQuery('PRAGMA table_info(donaciones)');
+      if (!columnas.any((c) => c['name'] == 'rutDonante')) {
+        await db.execute(
+          'ALTER TABLE donaciones ADD COLUMN rutDonante TEXT REFERENCES donante(rut)',
+        );
+      }
     }
   }
 

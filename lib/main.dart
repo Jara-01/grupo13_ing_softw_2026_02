@@ -191,7 +191,9 @@ class MainMenuScreen extends StatelessWidget {
               onPressed: () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) => const DonantesScreen()),
+                  MaterialPageRoute(builder: (context) => DonantesScreen(
+                    puedeAgregar: tipoUsuario == TipoUsuario.centroDonacion,
+                  )),
                 );
               },
               child: const Text('Donantes'),
